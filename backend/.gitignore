@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+#test
+.pytest_cache/
+
+# log
+logs/
+
+uploads/
+alembic/

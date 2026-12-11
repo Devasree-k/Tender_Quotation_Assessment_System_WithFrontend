@@ -1,0 +1,636 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Tender Management</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../styles/admin_dashboard.css">
+</head>
+
+<body>
+
+    <div class="dashboard-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="bi bi-building-check"></i>
+                <span>TenderPro</span>
+            </div>
+            
+            <div class="admin-profile">
+                <div class="profile-icon">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+
+                <div>
+                    <h6>Administrator</h6>
+                    <small>Admin Account</small>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+
+                <a href="#overview" class="nav-link active">
+                    <i class="bi bi-grid"></i>
+                    Dashboard
+                </a>
+
+                <a href="#tenders" class="nav-link">
+                    <i class="bi bi-file-earmark-text"></i>
+                    Tenders
+                </a>
+
+                <a href="#quotations" class="nav-link">
+                    <i class="bi bi-files"></i>
+                    Quotations
+                </a>
+
+                <a href="#evaluation" class="nav-link">
+                    <i class="bi bi-clipboard-check"></i>
+                    Evaluation
+                </a>
+
+                <a href="#sanctions" class="nav-link">
+                    <i class="bi bi-award"></i>
+                    Sanctions
+                </a>
+
+                <a href="#reports" class="nav-link">
+                    <i class="bi bi-bar-chart"></i>
+                    Reports
+                </a>
+
+            </nav>
+
+            <button id="logoutButton" class="logout-button">
+                <i class="bi bi-box-arrow-left"></i>
+                Logout
+            </button>
+
+        </aside>
+
+
+        <!-- Main content -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h4>Admin Dashboard</h4>
+                    <p>Manage tenders, quotations and evaluations.</p>
+                </div>
+
+                <div class="topbar-date">
+                    <i class="bi bi-calendar3"></i>
+                    <span id="currentDate"></span>
+                </div>
+            </header>
+
+
+            <div id="message" class="alert d-none" role="status"></div>
+
+
+            <!-- Dashboard overview -->
+            <section id="overview">
+
+                <div class="section-heading">
+                    <div>
+                        <h5>Dashboard Overview</h5>
+                        <p>Summary of tender activities</p>
+                    </div>
+
+                    <button id="refreshButton" class="btn btn-outline-primary">
+                        <i class="bi bi-arrow-clockwise"></i>
+                        Refresh
+                    </button>
+                </div>
+
+
+                <div class="row g-3">
+
+                    <div class="col-md-6 col-xl-3">
+                        <div class="stat-card">
+                            <div class="stat-icon blue">
+                                <i class="bi bi-file-earmark-text"></i>
+                            </div>
+                            <p>Total Tenders</p>
+                            <h3 id="totalTenders">0</h3>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-3">
+                        <div class="stat-card">
+                            <div class="stat-icon green">
+                                <i class="bi bi-folder-check"></i>
+                            </div>
+                            <p>Open Tenders</p>
+                            <h3 id="openTenders">0</h3>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-3">
+                        <div class="stat-card">
+                            <div class="stat-icon purple">
+                                <i class="bi bi-files"></i>
+                            </div>
+                            <p>Total Quotations</p>
+                            <h3 id="totalQuotations">0</h3>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-3">
+                        <div class="stat-card">
+                            <div class="stat-icon orange">
+                                <i class="bi bi-clipboard-check"></i>
+                            </div>
+                            <p>Total Evaluations</p>
+                            <h3 id="totalEvaluations">0</h3>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-3">
+                        <div class="stat-card">
+                            <div class="stat-icon green">
+                                <i class="bi bi-check-circle"></i>
+                            </div>
+                            <p>Approved Evaluations</p>
+                            <h3 id="approvedEvaluations">0</h3>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-3">
+                        <div class="stat-card">
+                            <div class="stat-icon red">
+                                <i class="bi bi-x-circle"></i>
+                            </div>
+                            <p>Rejected Evaluations</p>
+                            <h3 id="rejectedEvaluations">0</h3>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-3">
+                        <div class="stat-card">
+                            <div class="stat-icon purple">
+                                <i class="bi bi-award"></i>
+                            </div>
+                            <p>Total Sanctions</p>
+                            <h3 id="totalSanctions">0</h3>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-3">
+                        <div class="stat-card">
+                            <div class="stat-icon blue">
+                                <i class="bi bi-currency-rupee"></i>
+                            </div>
+                            <p>Total Sanction Amount</p>
+                            <h3 id="totalSanctionAmount">₹0</h3>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+
+            <!-- Tender management -->
+            <section id="tenders" class="dashboard-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h5>Tender Management</h5>
+                        <p>Create and manage published tenders.</p>
+                    </div>
+
+                    <button
+                        class="btn btn-primary"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#createTenderPanel"
+                    >
+                        <i class="bi bi-plus-lg"></i>
+                        Create Tender
+                    </button>
+                </div>
+
+
+                <div class="collapse mb-4" id="createTenderPanel">
+
+                    <div class="content-card">
+
+                        <h6>Create New Tender</h6>
+
+                        <form id="tenderForm">
+
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Tender Title</label>
+                                    <input
+                                        type="text"
+                                        class="form-control"
+                                        id="tenderTitle"
+                                        minlength="3"
+                                        maxlength="150"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Tender Type</label>
+                                    <select id="tenderType" class="form-select" required>
+                                        <option value="">Select type</option>
+                                        <option value="new_project">New Project</option>
+                                        <option value="maintenance">Maintenance</option>
+                                        <option value="rework">Rework</option>
+                                        <option value="upgrade">Upgrade</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label">Description</label>
+                                    <textarea
+                                        id="description"
+                                        class="form-control"
+                                        rows="3"
+                                        minlength="10"
+                                        required
+                                    ></textarea>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label">Eligibility Criteria</label>
+                                    <textarea
+                                        id="eligibilityCriteria"
+                                        class="form-control"
+                                        rows="2"
+                                        minlength="5"
+                                        required
+                                    ></textarea>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Estimated Cost (₹)</label>
+                                    <input
+                                        type="number"
+                                        id="estimatedCost"
+                                        class="form-control"
+                                        min="0.01"
+                                        step="0.01"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Publish Date</label>
+                                    <input
+                                        type="date"
+                                        id="publishDate"
+                                        class="form-control"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">End Date</label>
+                                    <input
+                                        type="date"
+                                        id="endDate"
+                                        class="form-control"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Completion Period (Days)</label>
+                                    <input
+                                        type="number"
+                                        id="completionPeriod"
+                                        class="form-control"
+                                        min="1"
+                                        required
+                                    >
+                                </div>
+
+                            </div>
+
+                            <button type="submit" id="createTenderButton" class="btn btn-primary mt-3">
+                                Create Tender
+                            </button>
+
+                        </form>
+
+                    </div>
+                </div>
+
+
+                <div class="content-card">
+                    <div class="table-responsive">
+
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tender Title</th>
+                                    <th>Estimated Cost</th>
+                                    <th>End Date</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="tenderList">
+                                <tr>
+                                    <td colspan="6" class="text-center">
+                                        Loading tenders...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- Quotations -->
+            <section id="quotations" class="dashboard-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h5>Quotation Management</h5>
+                        <p>View quotations submitted by vendors.</p>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <div class="table-responsive">
+
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Quotation ID</th>
+                                    <th>Tender ID</th>
+                                    <th>Vendor ID</th>
+                                    <th>Quoted Amount</th>
+                                    <th>Submitted Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="quotationList">
+                                <tr>
+                                    <td colspan="6" class="text-center">
+                                        Loading quotations...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- Evaluation -->
+            <section id="evaluation" class="dashboard-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h5>Quotation Evaluation</h5>
+                        <p>Evaluate a quotation using the assessment criteria.</p>
+                    </div>
+                </div>
+
+                <div class="content-card">
+
+                    <form id="evaluationForm">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-4">
+                                <label class="form-label">Quotation ID</label>
+                                <input
+                                    type="number"
+                                    id="evaluationQuotationId"
+                                    class="form-control"
+                                    min="1"
+                                    required
+                                >
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Eligibility Score (0–30)</label>
+                                <input
+                                    type="number"
+                                    id="eligibilityScore"
+                                    class="form-control"
+                                    min="0"
+                                    max="30"
+                                    step="0.01"
+                                    required
+                                >
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Company Profile Score (0–30)</label>
+                                <input
+                                    type="number"
+                                    id="companyProfileScore"
+                                    class="form-control"
+                                    min="0"
+                                    max="30"
+                                    step="0.01"
+                                    required
+                                >
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Proposal Score (0–40)</label>
+                                <input
+                                    type="number"
+                                    id="proposalScore"
+                                    class="form-control"
+                                    min="0"
+                                    max="40"
+                                    step="0.01"
+                                    required
+                                >
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Eligibility Status</label>
+                                <select id="eligibilityStatus" class="form-select" required>
+                                    <option value="">Select status</option>
+                                    <option value="eligible">Eligible</option>
+                                    <option value="not_eligible">Not Eligible</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Decision</label>
+                                <select id="decision" class="form-select" required>
+                                    <option value="">Select decision</option>
+                                    <option value="approved">Approved</option>
+                                    <option value="rejected">Rejected</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label">Remarks</label>
+                                <textarea
+                                    id="evaluationRemarks"
+                                    class="form-control"
+                                    rows="2"
+                                ></textarea>
+                            </div>
+
+                        </div>
+
+                        <button type="submit" class="btn btn-primary mt-3">
+                            Submit Evaluation
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </section>
+
+
+            <!-- Sanctions -->
+            <section id="sanctions" class="dashboard-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h5>Sanction Management</h5>
+                        <p>Assign a sanction to an approved quotation.</p>
+                    </div>
+                </div>
+
+                <div class="content-card mb-4">
+
+                    <form id="sanctionForm">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-5">
+                                <label class="form-label">Quotation ID</label>
+                                <input
+                                    type="number"
+                                    id="sanctionQuotationId"
+                                    class="form-control"
+                                    min="1"
+                                    required
+                                >
+                            </div>
+
+                            <div class="col-md-5">
+                                <label class="form-label">Sanction Amount (₹)</label>
+                                <input
+                                    type="number"
+                                    id="sanctionAmount"
+                                    class="form-control"
+                                    min="0.01"
+                                    step="0.01"
+                                    required
+                                >
+                            </div>
+
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    Assign
+                                </button>
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                <div class="content-card">
+                    <div class="table-responsive">
+
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Sanction ID</th>
+                                    <th>Quotation ID</th>
+                                    <th>Tender ID</th>
+                                    <th>Sanctioned Amount</th>
+                                    <th>Sanction Date</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="sanctionList">
+                                <tr>
+                                    <td colspan="5" class="text-center">
+                                        Loading sanctions...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- Reports -->
+            <section id="reports" class="dashboard-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h5>Reports</h5>
+                        <p>View tender, evaluation and sanction reports.</p>
+                    </div>
+                </div>
+
+                <div class="content-card">
+
+                    <div class="row g-2 mb-3">
+
+                        <div class="col-md-4">
+                            <button id="tenderReportButton" class="btn btn-outline-primary w-100">
+                                Tender Report
+                            </button>
+                        </div>
+
+                        <div class="col-md-4">
+                            <button id="evaluationReportButton" class="btn btn-outline-primary w-100">
+                                Evaluation Report
+                            </button>
+                        </div>
+
+                        <div class="col-md-4">
+                            <button id="sanctionReportButton" class="btn btn-outline-primary w-100">
+                                Sanction Report
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <pre id="reportOutput" class="report-output">Select a report to view its results.</pre>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="../scripts/app.js"></script>
+    <script src="../scripts/admin_dashboard.js"></script>
+
+</body>
+</html>
