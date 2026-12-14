@@ -1,19 +1,20 @@
 
 $(document).ready(function () {
-    $("#registerForm").on("submit", function (event) {
+    $("#registerForm").on("submit", async function (event) {
         event.preventDefault();
-        
-        // Get password values
+        // Get password values and check it
         const password = $("#password").val();
         const confirmPassword = $("#confirmPassword").val();
-
-        // Check password confirmation
         if (password !== confirmPassword) {
-            showMessage("Passwords do not match.", "danger");
+            Swal.fire({
+                icon: "warning",
+                title: "Password Mismatch",
+                text: "Passwords do not match."
+            });
             return;
         }
 
-        // Prepare JSON request body
+        // Prepare registration request body
         const registrationData = {
             user: {
                 username: $("#username").val().trim(),
@@ -33,61 +34,37 @@ $(document).ready(function () {
             }
         };
 
-        // Disable button while request is running
+        // Disable button
         $("#registerButton")
             .prop("disabled", true)
             .text("Registering...");
 
-        // Send request to FastAPI
-        $.ajax({
-            url: API_BASE_URL + "/api/auth/register",
-            type: "POST",
-            contentType: "application/json",
-            dataType: "json",
-            data: JSON.stringify(registrationData),
-            success: function (response) {
-                showMessage("Registration successful! You can now login.","success");
-                $("#registerForm")[0].reset();
-            },
-
-            error: function (xhr) {
-                let errorMessage = "Registration failed. Please try again.";
-
-                if (xhr.responseJSON) {
-                    const detail = xhr.responseJSON.detail;
-                    if (typeof detail === "string") {
-                        errorMessage = detail;
-                    }
-                    else if (Array.isArray(detail)) {
-                        errorMessage = detail
-                            .map(function (item) {
-                                return item.msg;
-                            })
-                            .join(", ");
-                    }
-                }
-                showMessage(errorMessage, "danger");
-            },
-
-            complete: function () {
-                $("#registerButton")
-                    .prop("disabled", false)
-                    .html('Create Account <i class="bi bi-arrow-right ms-2"></i>');
-            }
-        });
-
+        try {
+            // Call registration API
+            await authApi.register(registrationData);
+            await Swal.fire({
+                icon: "success",
+                title: "Registration Successful!",
+                text: "Your account has been created. Please login to continue.",
+                confirmButtonText: "Go to Login",
+                confirmButtonColor: "#173b70"
+            });
+            window.location.href = "../pages/login.html";
+        } catch (error) {
+            Swal.fire({
+                icon: "error",
+                title: "Registration Failed",
+                text: error.message
+            });
+        } finally {
+            $("#registerButton")
+                .prop("disabled", false)
+                .html(
+                    'Create Account <i class="bi bi-arrow-right ms-2"></i>'
+                );
+        }
     });
 
-
-    // Display success or error message
-    function showMessage(message, type) {
-        $("#message")
-            .removeClass("d-none alert-success alert-danger")
-            .addClass("alert-" + type)
-            .text(message);
-
-        $("html, body").animate({
-            scrollTop: $("#message").offset().top - 100
-        }, 300);
-    }
+    
 });
+

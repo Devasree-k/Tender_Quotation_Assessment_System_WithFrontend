@@ -1,121 +1,75 @@
 
 $(document).ready(function () {
-    $("#loginForm").on("submit", function (event) {
+    $("#loginForm").on("submit", async function (event) {
         event.preventDefault();
         const username = $("#username").val().trim();
         const password = $("#password").val();
+
         if (!username || !password) {
-            showMessage("Enter username and password.", "danger");
+            Swal.fire({
+                icon: "warning",
+                title: "Missing Details",
+                text: "Enter username and password."
+            });
             return;
         }
         $("#loginButton")
             .prop("disabled", true)
             .text("Logging in...");
 
-        $.ajax({
-            url: API_BASE_URL + "/api/auth/login",
-            type: "POST",
-            // OAuth2PasswordRequestForm
-            data: {
-                username: username,
-                password: password
-            },
-            dataType: "json",
-            success: function (response) {
-                if (!response.access_token) {
-                    showMessage("Access token not received.", "danger");
-                    return;
-                }
-                const token = response.access_token;
-
-                // Store token
-                sessionStorage.setItem("access_token", token);
-
-                // Get role from response or JWT
-                let role = response.role || response.user?.role || getRoleFromToken(token);
-
-                if (!role) {
-                    sessionStorage.removeItem("access_token");
-                    showMessage(
-                        "Login succeeded, but the backend did not provide a user role. Please check the login response.",
-                        "danger"
-                    );
-                    return;
-                }
-
-                role = String(role).toLowerCase();
-
-                // Redirect based on role
-                if (role === "admin") {
-                    sessionStorage.setItem("user_role", role);
-                    window.location.href = "../pages/admin_dashboard.html";
-                }
-                else if (role === "vendor") {
-                    sessionStorage.setItem("user_role", role);
-                    window.location.href = "../pages/vendor_dashboard.html";
-                }
-                else {
-                    sessionStorage.removeItem("access_token");
-                    showMessage("Invalid user role.", "danger");
-                }
-            },
-
-            error: function (xhr) {
-                let errorMessage = "Login failed. Check your credentials.";
-                if (xhr.responseJSON?.detail) {
-                    errorMessage = xhr.responseJSON.detail;
-                }
-                showMessage(errorMessage, "danger");
-            },
-
-            complete: function () {
-                $("#loginButton")
-                    .prop("disabled", false)
-                    .html('Login <i class="bi bi-arrow-right ms-2"></i>');
+        try {
+            // Login
+            const response = await authApi.login(username, password);
+            if (!response.access_token) {
+                throw new Error("Access token not received.");
             }
-        });
+
+            //Store tokens
+            sessionStorage.setItem("access_token", response.access_token);
+            if (response.refresh_token) {
+                sessionStorage.setItem(
+                    "refresh_token",
+                    response.refresh_token
+                );
+            }
+
+            // Get current logged-in user
+            const user = await authApi.getCurrentUser();
+
+            // Get role from backend profile
+            const role = String(user.role || "").toLowerCase();
+            if (!role) {
+                throw new Error("User role not received.");
+            }
+
+            sessionStorage.setItem("user_role", role);
+
+            // Redirect based on role
+            if (role === "admin") {
+                window.location.href = "../pages/admin_dashboard.html";
+            } else if (role === "vendor") {
+                window.location.href = "../pages/vendor_dashboard.html";
+            } else {
+                throw new Error("Invalid user role.");
+            }
+        } catch (error) {
+            // Remove tokens if login/profile verification fails
+            sessionStorage.removeItem("access_token");
+            sessionStorage.removeItem("refresh_token");
+            sessionStorage.removeItem("user_role");
+
+            Swal.fire({
+                icon: "error",
+                title: "Login Failed",
+                text: error.message
+            });
+        } finally {
+
+            $("#loginButton")
+                .prop("disabled", false)
+                .html('Login <i class="bi bi-arrow-right ms-2"></i>');
+        }
     });
 
-
-    // Read role from JWT payload
-    function getRoleFromToken(token) {
-        try {
-            const payload = token.split(".")[1];
-            const base64 = payload
-                .replace(/-/g, "+")
-                .replace(/_/g, "/");
-
-            const decoded = JSON.parse(
-                decodeURIComponent(
-                    atob(base64)
-                        .split("")
-                        .map(function (character) {
-                            return "%" +
-                                character.charCodeAt(0)
-                                    .toString(16)
-                                    .padStart(2, "0");
-                        })
-                        .join("")
-                )
-            );
-
-            return decoded.role ||
-                   decoded.user_role ||
-                   decoded.user_type ||
-                   null;
-        }
-        catch (error) {
-            return null;
-        }
-
-    }
-
-
-    function showMessage(message, type) {
-        $("#message")
-            .removeClass("d-none alert-success alert-danger")
-            .addClass("alert-" + type)
-            .text(message);
-    }
 });
 

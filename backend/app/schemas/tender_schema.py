@@ -44,7 +44,7 @@ class TenderCreate(BaseModel):
 
     completion_period: int = Field(gt=0)
 
-    completion_period_unit : str = CompletionPeriodUnit
+    # completion_period_unit : str = CompletionPeriodUnit
 
     @model_validator(mode="after")
     def validate_tender_dates(self):

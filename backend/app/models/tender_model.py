@@ -42,10 +42,10 @@ class Tender(Base):
             "end_date > publish_date",
             name="check_tender_dates",
         ),
-        CheckConstraint(
-            "completion_period_unit IN ('days','weeks','months','years')",
-            name="check_completion_period_unit"
-        ),
+        # CheckConstraint(
+        #     "completion_period_unit IN ('days','weeks','months','years')",
+        #     name="check_completion_period_unit"
+        # ),
     )
 
     tender_id: Mapped[int] = mapped_column(
@@ -101,12 +101,12 @@ class Tender(Base):
         nullable=False,
     )
 
-    completion_period_unit : Mapped[int] = mapped_column(
-        String(10),
-        nullable=False,
-        default=CompletionPeriodUnit.DAYS.value,
-        server_default=CompletionPeriodUnit.DAYS.value,
-    )
+    # completion_period_unit : Mapped[int] = mapped_column(
+    #     String(10),
+    #     nullable=False,
+    #     default=CompletionPeriodUnit.DAYS.value,
+    #     server_default=CompletionPeriodUnit.DAYS.value,
+    # )
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
