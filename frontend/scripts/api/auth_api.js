@@ -50,7 +50,7 @@ class AuthApi {
 
     // GET CURRENT LOGGED-IN USER
     async getCurrentUser() {
-        const token = sessionStorage.getItem("access_token");
+        const token = localStorage.getItem("access_token");
         if (!token) {
             throw new Error("Please login first.");
         }
@@ -73,8 +73,8 @@ class AuthApi {
 
     // LOGOUT AND REVOKE REFRESH TOKEN
     async logout() {
-        const accessToken = sessionStorage.getItem("access_token");
-        const refreshToken = sessionStorage.getItem("refresh_token");
+        const accessToken = localStorage.getItem("access_token");
+        const refreshToken = localStorage.getItem("refresh_token");
         try {
             if (refreshToken) {
                 const response = await fetch(
@@ -96,9 +96,9 @@ class AuthApi {
             }
         } finally {
             // Clear local authentication data
-            sessionStorage.removeItem("access_token");
-            sessionStorage.removeItem("refresh_token");
-            sessionStorage.removeItem("user_role");
+            localStorage.removeItem("access_token");
+            localStorage.removeItem("refresh_token");
+            localStorage.removeItem("user_role");
         }
     }
 

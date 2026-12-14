@@ -6,7 +6,7 @@ class AdminApi {
 
     // COMMON API REQUEST
     async request(endpoint, method = "GET", data = null) {
-        const token = sessionStorage.getItem("access_token");
+        const token = localStorage.getItem("access_token");
         const options = {
             method: method,
             headers: {
@@ -44,7 +44,7 @@ class AdminApi {
             }
 
             if (response.status === 401) {
-                sessionStorage.clear();
+                localStorage.clear();
                 window.location.replace("../pages/login.html");
             }
             throw new Error(message);
@@ -91,6 +91,15 @@ class AdminApi {
     getQuotations(page = 1, limit = 10) {
         return this.request(`/api/quotations/?page=${page}&limit=${limit}`);
     }
+    // getQuotations(page, limit, tenderId = "") {
+    //     let url = `/api/quotations/?page=${page}&limit=${limit}`;
+
+    //     if (tenderId) {
+    //         url += `&tender_id=${tenderId}`;
+    //     }
+
+    //     return this.request(url);
+    // }
 
     // EVALUATIONS
     createEvaluation(quotationId, data) {

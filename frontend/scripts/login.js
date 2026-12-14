@@ -25,9 +25,9 @@ $(document).ready(function () {
             }
 
             //Store tokens
-            sessionStorage.setItem("access_token", response.access_token);
+            localStorage.setItem("access_token", response.access_token);
             if (response.refresh_token) {
-                sessionStorage.setItem(
+                localStorage.setItem(
                     "refresh_token",
                     response.refresh_token
                 );
@@ -42,7 +42,7 @@ $(document).ready(function () {
                 throw new Error("User role not received.");
             }
 
-            sessionStorage.setItem("user_role", role);
+            localStorage.setItem("user_role", role);
 
             // Redirect based on role
             if (role === "admin") {
@@ -54,9 +54,9 @@ $(document).ready(function () {
             }
         } catch (error) {
             // Remove tokens if login/profile verification fails
-            sessionStorage.removeItem("access_token");
-            sessionStorage.removeItem("refresh_token");
-            sessionStorage.removeItem("user_role");
+            localStorage.removeItem("access_token");
+            localStorage.removeItem("refresh_token");
+            localStorage.removeItem("user_role");
 
             Swal.fire({
                 icon: "error",

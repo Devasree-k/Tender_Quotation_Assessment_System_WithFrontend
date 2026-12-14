@@ -1,0 +1,287 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f6fa;
+    color: #263238;
+}
+
+.dashboard-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 250px;
+    background-color: #173b70;
+    color: white;
+    padding: 25px 18px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 35px;
+}
+
+.brand i {
+    font-size: 27px;
+}
+
+.vendor-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 10px;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    margin-bottom: 30px;
+}
+
+.profile-icon {
+    width: 40px;
+    height: 40px;
+    background-color: white;
+    color: #173b70;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.vendor-profile h6 {
+    margin-bottom: 3px;
+}
+
+.vendor-profile small {
+    color: #d5dfef;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sidebar-nav .nav-link {
+    color: #dce5f2;
+    padding: 12px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.sidebar-nav .nav-link:hover,
+.sidebar-nav .nav-link.active {
+    background-color: white;
+    color: #173b70;
+}
+
+.logout-button {
+    margin-top: auto;
+    border: none;
+    background-color: #dc3545;
+    color: white;
+    padding: 12px;
+    border-radius: 6px;
+    text-align: left;
+}
+
+.logout-button:hover {
+    background-color: #bb2d3b;
+}
+
+/* MAIN CONTENT */
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 25px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.topbar h4 {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.topbar p,
+.section-heading p {
+    color: #77818d;
+    margin-bottom: 0;
+}
+
+.topbar-date {
+    color: #526170;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* SECTIONS */
+
+.dashboard-section {
+    margin-top: 35px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.section-heading h5 {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+/* STAT CARDS */
+
+.stat-card {
+    background-color: white;
+    border-radius: 10px;
+    padding: 22px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    height: 100%;
+}
+
+.stat-card p {
+    color: #77818d;
+    margin-top: 15px;
+    margin-bottom: 5px;
+}
+
+.stat-card h3 {
+    font-weight: bold;
+    margin-bottom: 0;
+}
+
+.stat-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+.stat-icon.blue {
+    background-color: #e4efff;
+    color: #2563a6;
+}
+
+.stat-icon.green {
+    background-color: #e2f5e9;
+    color: #198754;
+}
+
+.stat-icon.purple {
+    background-color: #eee8ff;
+    color: #7052b5;
+}
+
+/* CONTENT CARDS */
+
+.content-card {
+    background-color: white;
+    padding: 22px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.content-card h6 {
+    font-weight: bold;
+}
+
+.table {
+    margin-bottom: 0;
+}
+
+.table thead th {
+    background-color: #f5f7fa;
+    color: #526170;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.table td {
+    vertical-align: middle;
+    font-size: 14px;
+}
+
+.table .btn {
+    white-space: nowrap;
+}
+
+/* TENDER DETAILS */
+
+#tenderDetails p {
+    margin-bottom: 12px;
+    color: #526170;
+}
+
+#tenderDetails strong {
+    color: #263238;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+
+    .dashboard-wrapper {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+    }
+
+    .sidebar-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .logout-button {
+        margin-top: 20px;
+    }
+
+    .main-content {
+        padding: 18px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

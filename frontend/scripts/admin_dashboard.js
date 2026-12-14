@@ -15,87 +15,9 @@ $(document).ready(async function () {
 
     let currentTenders = [];
 
-    // GET LIST FROM API RESPONSE
-    function getList(response) {
-        if (Array.isArray(response)) {
-            return response;
-        }
-        if (Array.isArray(response?.items)) {
-            return response.items;
-        }
-        if (Array.isArray(response?.data)) {
-            return response.data;
-        }
-        if (Array.isArray(response?.results)) {
-            return response.results;
-        }
-        return [];
-    }
-
-    // STATUS BADGE
-    function statusBadge(status) {
-        const badgeClasses = {
-            open: "bg-success",
-            closed: "bg-secondary",
-            under_evaluation: "bg-warning text-dark",
-            assigned: "bg-primary",
-            cancelled: "bg-danger",
-            approved: "bg-success",
-            rejected: "bg-danger",
-            pending: "bg-warning text-dark",
-            submitted: "bg-info text-dark"
-        };
-        const badgeClass = badgeClasses[status] || "bg-secondary";
-        return $("<span>", {
-            class: `badge ${badgeClass}`,
-            text: String(status || "Unknown").replaceAll("_", " ")
-        });
-    }
-
-    // DISPLAY PAGINATION
-    function showPagination(container, response, page, type, hasMore) {
-        const total = response?.total ??
-                      response?.total_count ??
-                      response?.total_items ??
-                      response?.count;
-        let totalPages = null;
-
-        if (total !== undefined && total !== null) {
-            totalPages = Math.max(1, Math.ceil(total / pageSize));
-            hasMore = page < totalPages;
-        }
-        const pagination = $("<div>", {
-            class: "d-flex justify-content-between align-items-center"
-        });
-        const pageText = totalPages !== null
-            ? `Page ${page} of ${totalPages}`
-            : `Page ${page}`;
-
-        pagination.append($("<span>").text(pageText));
-        const buttons = $("<div>");
-        buttons.append(
-            $("<button>", {
-                type: "button",
-                class: "btn btn-outline-primary btn-sm previous-page me-2 ",
-                text: "Previous",
-                disabled: page <= 1
-            }).attr("data-type", type)
-        );
-        buttons.append(
-            $("<button>", {
-                type: "button",
-                class: "btn btn-outline-primary btn-sm next-page",
-                text: "Next",
-                disabled: !hasMore
-            }).attr("data-type", type)
-        );
-        pagination.append(buttons);
-
-        $(container).empty().append(pagination);
-    }
 
     // CHECK ADMIN LOGIN
-    const token = sessionStorage.getItem("access_token");
+    const token = localStorage.getItem("access_token");
     if (!token) {
         window.location.replace("../pages/login.html");
         return;
@@ -107,27 +29,21 @@ $(document).ready(async function () {
         ).toLowerCase();
 
         if (role !== "admin") {
-            sessionStorage.clear();
+            localStorage.clear();
             window.location.replace("../pages/login.html");
             return;
         }
 
     } catch (error) {
-        sessionStorage.clear();
+        localStorage.clear();
         window.location.replace("../pages/login.html");
         return;
     }
 
-    // CURRENT DATE
-    $("#currentDate").text(
-        new Date().toLocaleDateString("en-IN", {
-            day: "2-digit",
-            month: "long",
-            year: "numeric"
-        })
-    );
+    // current date
+    displayCurrentDate
 
-    // DASHBOARD SUMMARY
+    // dashboard summary
     async function loadDashboardSummary() {
         try {
             const data = await adminApi.getDashboardSummary();
@@ -241,6 +157,7 @@ $(document).ready(async function () {
                 "#tenderPagination",
                 response,
                 tenderPage,
+                pageSize,
                 "tenders",
                 hasMore
             );
@@ -250,15 +167,13 @@ $(document).ready(async function () {
         }
     }
 
-    // FILTER TENDERS
+    // filter tenders
     $("#tenderStatusFilter").on("change", function () {
-
         tenderPage = 1;
-
         loadTenders();
     });
 
-    // UPDATE TENDER STATUS
+    // update tender status
     $("#tenderList").on("change", ".tender-status", async function () {
         const select = $(this);
         const id = select.attr("data-id");
@@ -290,7 +205,7 @@ $(document).ready(async function () {
         }
     });
 
-    // EDIT TENDER
+    // edit tender
     $("#tenderList").on("click", ".edit-tender", function () {
         const id = $(this).attr("data-id");
         const tender = currentTenders.find(
@@ -333,7 +248,7 @@ $(document).ready(async function () {
         });
     });
 
-    // RESET TENDER FORM
+    // reset tender form
     function resetTenderForm() {
         $("#tenderForm")[0].reset();
         $("#tenderId").val("");
@@ -344,7 +259,7 @@ $(document).ready(async function () {
 
     $("#cancelEditButton").on("click", resetTenderForm);
 
-    // CREATE OR UPDATE TENDER
+    // create or update tender
     $("#tenderForm").on("submit", async function (event) {
         event.preventDefault();
         const id = $("#tenderId").val();
@@ -403,7 +318,7 @@ $(document).ready(async function () {
         }
     });
 
-    // CANCEL TENDER
+    // cancel tender
     $("#tenderList").on("click", ".cancel-tender", async function () {
         const id = $(this).attr("data-id");
         const result = await Swal.fire({
@@ -432,7 +347,7 @@ $(document).ready(async function () {
         }
     });
 
-    // LOAD QUOTATIONS
+    // load quotations
     async function loadQuotations() {
         try {
             const response = await adminApi.getQuotations(
@@ -477,6 +392,7 @@ $(document).ready(async function () {
                 "#quotationPagination",
                 response,
                 quotationPage,
+                pageSize,
                 "quotations",
                 hasMore
             );
@@ -485,7 +401,7 @@ $(document).ready(async function () {
         }
     }
 
-    // CREATE EVALUATION
+    // create evaluation
     $("#evaluationForm").on("submit", async function (event) {
         event.preventDefault();
         const quotationId = Number($("#evaluationQuotationId").val());
@@ -513,7 +429,7 @@ $(document).ready(async function () {
         }
     });
 
-    // LOAD SANCTIONS
+    // load sanctions
     async function loadSanctions() {
         try {
             const response = await adminApi.getSanctions(
@@ -550,6 +466,7 @@ $(document).ready(async function () {
                 "#sanctionPagination",
                 response,
                 sanctionPage,
+                pageSize,
                 "sanctions",
                 hasMore
             );
@@ -558,7 +475,7 @@ $(document).ready(async function () {
         }
     }
 
-    // CREATE SANCTION
+    // create sanction
     $("#sanctionForm").on("submit", async function (event) {
         event.preventDefault();
         const data = {
@@ -582,7 +499,7 @@ $(document).ready(async function () {
         }
     });
 
-    // PAGINATION BUTTONS
+    // pagination buttons
     $(document).on("click", ".previous-page, .next-page", async function () {
         const type = $(this).attr("data-type");
         const change = $(this).hasClass("next-page") ? 1 : -1;
@@ -602,7 +519,7 @@ $(document).ready(async function () {
         }
     });
 
-    // LOAD REPORT
+    // load report
     async function loadReport(reportFunction) {
         $("#reportOutput").text("Loading report...");
         try {
@@ -616,7 +533,7 @@ $(document).ready(async function () {
         }
     }
 
-    // REPORT BUTTONS
+    // report buttons
     $("#tenderReportButton").on("click", function () {
         loadReport(() => adminApi.getTenderReport());
     });
@@ -629,7 +546,7 @@ $(document).ready(async function () {
         loadReport(() => adminApi.getSanctionReport());
     });
 
-    // LOAD ALL DASHBOARD DATA
+    // load all dashboard data
     async function loadAllDashboardData() {
         await Promise.all([
             loadDashboardSummary(),
@@ -639,7 +556,7 @@ $(document).ready(async function () {
         ]);
     }
 
-    // LOGOUT
+    // logout
     $("#logoutButton").on("click", async function () {
         const result = await Swal.fire({
             title: "Logout?",
@@ -666,11 +583,7 @@ $(document).ready(async function () {
         }
     });
 
-    // Sidebar active link
-    $(".sidebar-nav .nav-link").on("click", function () {
-        $(".sidebar-nav .nav-link").removeClass("active");
-        $(this).addClass("active");
-    });
+    setSidebarActiveLink();
 
     await loadAllDashboardData();
 
