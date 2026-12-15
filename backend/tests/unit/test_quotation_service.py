@@ -29,19 +29,15 @@ def service(
 
 @pytest.fixture
 def fake_open_tender():
-
     class Tender:
-
         tender_id = 1
         status = "open"
         publish_date = date.today()
         end_date = date.today() + timedelta(days=10)
-
     return Tender()
 
 
-# 1. VENDOR PROFILE NOT FOUND
-
+# vendor profile not found
 @pytest.mark.asyncio
 async def test_vendor_profile_not_found(
     service,
@@ -49,9 +45,7 @@ async def test_vendor_profile_not_found(
 ):
 
     mock_quotation_repository.get_vendor_id_by_user_id.return_value = None
-
     with pytest.raises(QuotationBusinessRuleException):
-
         await service.submit_quotation(
             tender_id=1,
             user_id=100,
@@ -61,20 +55,16 @@ async def test_vendor_profile_not_found(
         )
 
 
-# 2. TENDER NOT FOUND
-
+# tender not found
 @pytest.mark.asyncio
 async def test_tender_not_found(
     service,
     mock_quotation_repository,
     mock_tender_repository,
 ):
-
     mock_quotation_repository.get_vendor_id_by_user_id.return_value = 5
     mock_tender_repository.get_by_tender_vendor.return_value = None
-
     mock_tender_repository.get_by_id.return_value = None
-
     with pytest.raises(TenderNotFoundException):
 
         await service.submit_quotation(
@@ -86,8 +76,7 @@ async def test_tender_not_found(
         )
 
 
-# 3. TENDER NOT OPEN
-
+# tender not open
 @pytest.mark.asyncio
 async def test_closed_tender_rejected(
     service,
@@ -95,16 +84,12 @@ async def test_closed_tender_rejected(
     mock_tender_repository,
     fake_open_tender,
 ):
-
     fake_open_tender.status = "closed"
-
     mock_quotation_repository.get_vendor_id_by_user_id.return_value = 5
     mock_tender_repository.get_by_tender_vendor.return_value = None
-
     mock_tender_repository.get_by_id.return_value = fake_open_tender
 
     with pytest.raises(QuotationBusinessRuleException):
-
         await service.submit_quotation(
             tender_id=1,
             user_id=100,
@@ -114,8 +99,7 @@ async def test_closed_tender_rejected(
         )
 
 
-# 4. DUPLICATE QUOTATION
-
+#duplicate quotation
 @pytest.mark.asyncio
 async def test_duplicate_quotation_rejected(
     service,
@@ -142,18 +126,14 @@ async def test_duplicate_quotation_rejected(
         )
 
 
-# 5. GET QUOTATION NOT FOUND
-
+# get quotation not found
 @pytest.mark.asyncio
 async def test_get_quotation_not_found(
     service,
     mock_quotation_repository,
 ):
-
     mock_quotation_repository.get_by_id.return_value = None
-
     with pytest.raises(QuotationNotFoundException):
-
         await service.get_quotation(
             quotation_id=999,
             user_id=100,
@@ -161,22 +141,17 @@ async def test_get_quotation_not_found(
         )
 
 
-# 6. VENDOR CANNOT ACCESS ANOTHER VENDOR'S QUOTATION
-
+# vendor cannot access another vendor's quotation
 @pytest.mark.asyncio
 async def test_vendor_access_denied(
     service,
     mock_quotation_repository,
     fake_quotation,
 ):
-
     fake_quotation.vendor_id = 5
-
     mock_quotation_repository.get_by_id.return_value = fake_quotation
     mock_quotation_repository.get_vendor_id_by_user_id.return_value = 10
-
     with pytest.raises(QuotationAccessDeniedException):
-
         await service.get_quotation(
             quotation_id=1,
             user_id=100,

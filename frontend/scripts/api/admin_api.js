@@ -1,10 +1,9 @@
-
 class AdminApi {
     constructor() {
         this.baseUrl = API_BASE_URL;
     }
 
-    // COMMON API REQUEST
+    // common api request
     async request(endpoint, method = "GET", data = null) {
         const token = localStorage.getItem("access_token");
         const options = {
@@ -53,16 +52,22 @@ class AdminApi {
         return result;
     }
 
-    // DASHBOARD SUMMARY
+    // dashboard summary
     getDashboardSummary() {
         return this.request("/api/reports/dashboard");
     }
 
-    // TENDERS
-    getTenders(page = 1, limit = 10, status = "") {
+    // tenders
+    getTenders(page = 1, limit = 10, status = "", publishDateFrom = "", publishDateTo = "") {
         let url = `/api/tenders/?page=${page}&limit=${limit}`;
         if (status) {
             url += `&status=${encodeURIComponent(status)}`;
+        }
+        if (publishDateFrom) {
+            url += `&publish_date_from=${encodeURIComponent(publishDateFrom)}`;
+        }
+        if (publishDateTo) {
+            url += `&publish_date_to=${encodeURIComponent(publishDateTo)}`;
         }
         return this.request(url);
     }
@@ -87,26 +92,24 @@ class AdminApi {
         return this.request(`/api/tenders/${id}`, "DELETE");
     }
 
-    // QUOTATIONS
-    getQuotations(page = 1, limit = 10) {
-        return this.request(`/api/quotations/?page=${page}&limit=${limit}`);
+    // quotations
+    getQuotations(page, limit, tenderId = "", status = "") {
+        let url = `/api/quotations/?page=${page}&limit=${limit}`;
+        if (tenderId) {
+            url += `&tender_id=${encodeURIComponent(tenderId)}`;
+        }
+        if (status) {
+            url += `&status=${encodeURIComponent(status)}`;
+        }
+        return this.request(url);
     }
-    // getQuotations(page, limit, tenderId = "") {
-    //     let url = `/api/quotations/?page=${page}&limit=${limit}`;
 
-    //     if (tenderId) {
-    //         url += `&tender_id=${tenderId}`;
-    //     }
-
-    //     return this.request(url);
-    // }
-
-    // EVALUATIONS
+    // evaluations
     createEvaluation(quotationId, data) {
         return this.request(`/api/evaluations/${quotationId}`, "POST", data);
     }
 
-    // SANCTIONS
+    // sanctions
     getSanctions(page = 1, limit = 10) {
         return this.request(`/api/sanctions/?page=${page}&limit=${limit}`);
     }
@@ -115,7 +118,7 @@ class AdminApi {
         return this.request("/api/sanctions/", "POST", data);
     }
 
-    // REPORTS
+    // reports
     getTenderReport() {
         return this.request("/api/reports/tenders");
     }

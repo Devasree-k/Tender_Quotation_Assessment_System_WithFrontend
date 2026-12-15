@@ -17,8 +17,7 @@ def tender_service(mock_tender_repository):
     return TenderService(mock_tender_repository)
 
 
-# GET TENDER
-
+# get tender
 @pytest.mark.asyncio
 async def test_get_tender_success(
     tender_service,
@@ -43,8 +42,7 @@ async def test_get_tender_not_found(
         await tender_service.get_tender(999)
 
 
-# DATE VALIDATION
-
+# date validation
 def test_validate_dates_success(tender_service):
     publish_date = date.today()
     end_date = publish_date + timedelta(days=10)
@@ -58,29 +56,32 @@ def test_validate_dates_invalid(tender_service):
         tender_service.validate_dates(publish_date, end_date)
 
 
-# GET TENDERS
-
+# get tenders
 @pytest.mark.asyncio
 async def test_get_tenders_pagination(
     tender_service,
     mock_tender_repository,
 ):
     await tender_service.get_tenders(page=2, limit=5)
-    mock_tender_repository.get_all.assert_awaited_once_with(skip=5, limit=5, status=None, tender_type=None,)
+    mock_tender_repository.get_all.assert_awaited_once_with(
+        skip=5,
+        limit=5,
+        status=None,
+        tender_type=None,
+        publish_date_from=None,
+        publish_date_to=None,
+    )
 
 
-# UPDATE TENDER
-
+# update tender
 @pytest.mark.asyncio
 async def test_update_tender_closed_not_allowed(
     tender_service,
     mock_tender_repository,
     fake_tender,
 ):
-
     fake_tender.status = "closed"
     mock_tender_repository.get_by_id.return_value = fake_tender
-
     with pytest.raises(TenderBusinessRuleException):
         await tender_service.update_tender(
             tender_id=1,
@@ -88,21 +89,16 @@ async def test_update_tender_closed_not_allowed(
         )
 
 
-# STATUS TRANSITION
-
+# status transition
 @pytest.mark.asyncio
 async def test_invalid_status_transition(
     tender_service,
     mock_tender_repository,
     fake_tender,
 ):
-
     fake_tender.status = "open"
-
     mock_tender_repository.get_by_id.return_value = fake_tender
-
     with pytest.raises(InvalidTenderStatusException):
-
         await tender_service.update_tender_status(
             tender_id=1,
             new_status="assigned",
@@ -115,20 +111,15 @@ async def test_valid_status_transition(
     mock_tender_repository,
     fake_tender,
 ):
-
     fake_tender.status = "open"
-
     mock_tender_repository.get_by_id.return_value = fake_tender
     mock_tender_repository.update.return_value = fake_tender
-
     await tender_service.update_tender_status(
         tender_id=1,
         new_status="closed",
     )
-
     mock_tender_repository.update.assert_awaited_once_with(
         fake_tender,
         {"status": "closed"},
     )
-
     mock_tender_repository.commit.assert_awaited_once()

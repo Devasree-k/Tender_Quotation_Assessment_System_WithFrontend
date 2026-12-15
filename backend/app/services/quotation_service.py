@@ -236,6 +236,7 @@ class QuotationService:
         page: int,
         limit: int,
         status: str | None = None,
+        tender_id: int | None = None
     ) -> list[Quotation]:
 
         skip = (page - 1) * limit
@@ -243,6 +244,7 @@ class QuotationService:
             skip,
             limit,
             status,
+            tender_id
         )
 
     

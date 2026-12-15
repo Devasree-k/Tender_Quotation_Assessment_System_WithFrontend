@@ -12,6 +12,7 @@ alembic
 python-dotenv
 aiofiles
 email-validator
+reportlab
 
 pytest
 pytest-asyncio

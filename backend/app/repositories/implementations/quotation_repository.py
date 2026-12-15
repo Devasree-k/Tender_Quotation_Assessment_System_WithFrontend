@@ -98,11 +98,16 @@ class QuotationRepository(QuotationRepositoryInterface):
         skip: int,
         limit: int,
         status: str | None = None,
+        tender_id: int | None = None
     ) -> list[Quotation]:
 
         query = select(Quotation)
         if status is not None:
             query = query.where(Quotation.status == status)
+
+        # Filter by tender ID
+        if tender_id is not None:
+            query = query.where(Quotation.tender_id == tender_id)
 
         vendor_count = func.count(Quotation.quotation_id).over(
             partition_by=Quotation.vendor_id

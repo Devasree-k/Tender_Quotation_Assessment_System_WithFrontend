@@ -77,11 +77,7 @@ async def get_evaluation_by_quotation(
     ),
     service: EvaluationService = Depends(get_evaluation_service),
 ):
-
-    evaluation = await service.get_evaluation_by_quotation(quotation_id)
-
     if current_user.role == "vendor":
-
         quotation = await service.quotation_repository.get_by_id(
             quotation_id
         )
@@ -89,14 +85,18 @@ async def get_evaluation_by_quotation(
         if quotation is None:
             raise EvaluationAccessDeniedException()
 
-        vendor = await service.quotation_repository.get_vendor_by_user_id(
+        vendor_id = await service.quotation_repository.get_vendor_id_by_user_id(
             current_user.user_id
         )
 
-        if vendor is None or quotation.vendor_id != vendor.vendor_id:
+        if vendor_id is None or quotation.vendor_id != vendor_id:
             raise EvaluationAccessDeniedException(
                 "You can only view your own evaluation"
             )
+
+    evaluation = await service.get_evaluation_by_quotation(
+        quotation_id
+    )
 
     return evaluation
 

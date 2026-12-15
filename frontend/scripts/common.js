@@ -1,24 +1,34 @@
 
-// get list from api response
 function getList(response) {
-    if (Array.isArray(response)) {
-        return response;
-    }
-    if (Array.isArray(response?.items)) {
-        return response.items;
-    }
-    if (Array.isArray(response?.data)) {
-        return response.data;
-    }
-    if (Array.isArray(response?.results)) {
-        return response.results;
-    }
+    if (Array.isArray(response)) return response;
+    if (Array.isArray(response?.items)) return response.items;
+    if (Array.isArray(response?.data)) return response.data;
+    if (Array.isArray(response?.results)) return response.results;
     return [];
 }
 
+function formatINR(amount) {
+    return new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
+    }).format(Number(amount || 0));
+}
 
-// status badge
+function formatDate(dateValue) {
+    if (!dateValue) return "-";
+
+    const datePart = String(dateValue).substring(0, 10);
+    const parts = datePart.split("-");
+
+    if (parts.length !== 3) return dateValue;
+
+    return `${parts[2]}-${parts[1]}-${parts[0]}`;
+}
+
 function statusBadge(status) {
+    const currentStatus = String(status || "Unknown").toLowerCase();
 
     const badgeClasses = {
         open: "bg-success",
@@ -33,22 +43,20 @@ function statusBadge(status) {
         withdrawn: "bg-secondary"
     };
 
-    const currentStatus = String(status || "Unknown").toLowerCase();
     const badgeClass = badgeClasses[currentStatus] || "bg-secondary";
+    const displayStatus = currentStatus.replaceAll("_", " ");
+
     return $("<span>", {
         class: `badge ${badgeClass}`,
-        text: currentStatus.replaceAll("_", " ")
+        text: displayStatus.charAt(0).toUpperCase() + displayStatus.slice(1)
     });
 }
 
-
-// display pagination
 function showPagination(container, response, page, pageSize, type, hasMore) {
-
     const total = response?.total ??
-                  response?.total_count ??
-                  response?.total_items ??
-                  response?.count;
+        response?.total_count ??
+        response?.total_items ??
+        response?.count;
 
     let totalPages = null;
 
@@ -88,12 +96,9 @@ function showPagination(container, response, page, pageSize, type, hasMore) {
     );
 
     pagination.append(buttons);
-
     $(container).empty().append(pagination);
 }
 
-
-// display current date
 function displayCurrentDate() {
     $("#currentDate").text(
         new Date().toLocaleDateString("en-IN", {
@@ -104,14 +109,9 @@ function displayCurrentDate() {
     );
 }
 
-
-// sidebar active link
 function setSidebarActiveLink() {
-
     $(".sidebar-nav .nav-link").on("click", function () {
-
         $(".sidebar-nav .nav-link").removeClass("active");
-
         $(this).addClass("active");
     });
 }

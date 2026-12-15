@@ -102,15 +102,28 @@ class TenderService:
         limit: int,
         status: str | None = None,
         tender_type: str | None = None,
+        publish_date_from: date | None = None,
+        publish_date_to: date | None = None,
     ) -> list[Tender]:
 
         skip: int = (page - 1) * limit
+
+        if (
+            publish_date_from is not None
+            and publish_date_to is not None
+            and publish_date_from > publish_date_to
+        ):
+            raise TenderBusinessRuleException(
+                "Publish date from must be earlier than or equal to publish date to."
+            )
 
         return await self.repository.get_all(
             skip=skip,
             limit=limit,
             status=status,
             tender_type=tender_type,
+            publish_date_from=publish_date_from,
+            publish_date_to=publish_date_to
         )
 
     async def get_open_tenders(

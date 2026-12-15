@@ -30,7 +30,7 @@ class QuotationRepositoryInterface(ABC):
         pass
 
     @abstractmethod
-    async def get_all(self, skip:int, limit:int, status: str|None = None)->list[Quotation]:
+    async def get_all(self, skip:int, limit:int, status: str|None = None, tender_id: int| None=None)->list[Quotation]:
         pass
 
     @abstractmethod

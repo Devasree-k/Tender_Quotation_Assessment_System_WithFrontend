@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from datetime import date
 
 
 class TenderRepositoryInterface(ABC):
@@ -18,6 +19,8 @@ class TenderRepositoryInterface(ABC):
         limit: int,
         status: str | None = None,
         tender_type: str | None = None,
+        publish_date_from: date | None = None,
+        publish_date_to: date | None = None
     ):
         pass
 

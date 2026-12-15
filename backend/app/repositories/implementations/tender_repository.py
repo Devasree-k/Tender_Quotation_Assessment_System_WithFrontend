@@ -33,6 +33,8 @@ class TenderRepository(TenderRepositoryInterface):
         limit: int,
         status: str | None = None,
         tender_type: str | None = None,
+        publish_date_from: date | None = None,
+        publish_date_to: date | None = None,
     ) -> list[Tender]:
 
         query = select(Tender)
@@ -42,6 +44,16 @@ class TenderRepository(TenderRepositoryInterface):
 
         if tender_type is not None:
             query = query.where(Tender.tender_type == tender_type)
+
+        if publish_date_from is not None:
+            query = query.where(
+                Tender.publish_date >= publish_date_from
+            )
+
+        if publish_date_to is not None:
+            query = query.where(
+                Tender.publish_date <= publish_date_to
+            )
 
         query = (
             query

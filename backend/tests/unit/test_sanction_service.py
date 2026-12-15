@@ -16,18 +16,16 @@ def service(mock_sanction_repository, mock_email_service):
 
 
 # 1. DUPLICATE SANCTION
-
 @pytest.mark.asyncio
 async def test_duplicate_sanction_rejected(service, mock_sanction_repository):
-
     mock_sanction_repository.get_by_tender.return_value = object()
     with pytest.raises(SanctionBusinessRuleException):
-
         await service.create_sanction(
             quotation_id=1,
             amount=450000,
             admin_id=100,
         )
+
 @pytest.mark.asyncio
 async def test_duplicate_sanction_rejected(
     service,
@@ -46,16 +44,13 @@ async def test_duplicate_sanction_rejected(
         evaluation = FakeEvaluation()
 
     mock_sanction_repository.get_quotation_details.return_value = FakeQuotation()
-
     mock_sanction_repository.get_by_tender.return_value = object()
-
     with pytest.raises(SanctionBusinessRuleException):
         await service.create_sanction(
             quotation_id=1,
             amount=450000,
             admin_id=100,
         )
-
     mock_sanction_repository.get_by_tender.assert_awaited_once_with(10)
 
     

@@ -90,6 +90,7 @@ async def get_all_quotations(
         None,
         alias="status",
     ),
+    tender_id: int | None = Query(None,ge=1),
     service: QuotationService = Depends(get_quotation_service),
 ) -> list[QuotationResponse]:
 
@@ -97,6 +98,7 @@ async def get_all_quotations(
         page=page,
         limit=limit,
         status=quotation_status,
+        tender_id=tender_id,
     )
 
 

@@ -550,3 +550,388 @@ The application handles situations such as:
 
 
 
+## Frontend
+
+The frontend of the Tender and Quotation Assessment System is developed using HTML, CSS, Bootstrap 5, JavaScript and jQuery. It provides a user-friendly interface for administrators and vendors to manage tenders and quotations.
+
+The frontend communicates with the FastAPI backend through REST APIs.
+
+### Frontend Features
+
+- User registration and login.
+- Separate admin and vendor dashboards.
+- Tender creation and management.
+- Tender listing and filtering.
+- Quotation submission with PDF upload.
+- Quotation and evaluation management.
+- Sanction management.
+- Dashboard reports.
+- Form validation and user notifications.
+- Role-based dashboard navigation.
+
+### Frontend Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| HTML5 | Web page structure |
+| CSS3 | Page styling |
+| Bootstrap 5 | Responsive UI components |
+| JavaScript | Frontend functionality |
+| jQuery | DOM manipulation and event handling |
+| Fetch API | Backend API communication |
+| SweetAlert2 | Alerts and confirmation messages |
+| Bootstrap Icons | UI icons |
+
+### Frontend Folder Structure
+
+```text
+frontend/
+│
+├── index.html
+├── readme.md
+│
+├── pages/
+│   ├── admin_dashboard.html
+│   ├── login.html
+│   ├── register.html
+│   └── vendor_dashboard.html
+│
+├── scripts/
+│   ├── admin_dashboard.js
+│   ├── common.js
+│   ├── login.js
+│   ├── register.js
+│   ├── vendor_dashboard.js
+│   │
+│   └── api/
+│       ├── admin_api.js
+│       ├── api.js
+│       ├── auth_api.js
+│       └── vendor_api.js
+│
+└── styles/
+    ├── admin_dashboard.css
+    ├── index.css
+    ├── login.css
+    ├── register.css
+    └── vendor_dashboard.css
+```
+
+### Frontend Folder and File Descriptions
+
+| Folder / File | Description |
+|---|---|
+| `index.html` | Main landing page of the application. |
+| `pages/` | Contains the HTML pages. |
+| `admin_dashboard.html` | Admin dashboard interface. |
+| `login.html` | User login page. |
+| `register.html` | Vendor registration page. |
+| `vendor_dashboard.html` | Vendor dashboard interface. |
+| `scripts/` | Contains frontend JavaScript files. |
+| `admin_dashboard.js` | Handles admin dashboard operations. |
+| `vendor_dashboard.js` | Handles vendor dashboard operations. |
+| `login.js` | Handles login and authentication. |
+| `register.js` | Handles vendor registration and form validation. |
+| `common.js` | Contains shared frontend functionality. |
+| `scripts/api/` | Contains API communication modules. |
+| `api.js` | Defines the backend API base URL. |
+| `auth_api.js` | Handles authentication API requests. |
+| `admin_api.js` | Handles administrator-related API requests. |
+| `vendor_api.js` | Handles vendor-related API requests. |
+| `styles/` | Contains CSS files for styling frontend pages. |
+| `index.css` | Styles the landing page. |
+| `login.css` | Styles the login page. |
+| `register.css` | Styles the registration page. |
+| `admin_dashboard.css` | Styles the admin dashboard. |
+| `vendor_dashboard.css` | Styles the vendor dashboard. |
+
+### Frontend and Backend Integration
+
+- The frontend communicates with FastAPI using the Fetch API.
+- The backend API URL is configured in `scripts/api/api.js`.
+- Separate API modules handle authentication, admin and vendor operations.
+- JWT access tokens are stored in browser local storage.
+- Protected requests include the access token in the Authorization header.
+- CORS middleware allows communication between the frontend and backend.
+- Users are redirected to their respective dashboards based on their roles.
+
+### Running the Frontend
+
+**1. Start the Backend**
+
+Navigate to the backend directory, activate the virtual environment and run:
+
+```powershell
+uvicorn app.main:app --reload
+```
+
+Backend URL:
+
+`http://127.0.0.1:8000`
+
+**2. Configure the API URL**
+
+Open `frontend/scripts/api/api.js` and configure:
+
+```javascript
+const API_BASE_URL = "http://127.0.0.1:8000";
+```
+
+**3. Start the Frontend**
+
+- Open the frontend folder in Visual Studio Code.
+- Open `index.html`.
+- Right-click and select **Open with Live Server**.
+
+The frontend will open at an address similar to:
+
+`http://127.0.0.1:5501/index.html`
+
+**4. Access the Application**
+
+- Register as a vendor or log in using an existing account.
+- Administrators are redirected to the admin dashboard.
+- Vendors are redirected to the vendor dashboard.
+
+Both the frontend and backend must be running to use the application.
+
+
+# Vendor Registration Module – Tender Manager
+
+## 1. Overview
+
+The Vendor Registration module allows new vendors to create an account in the Tender & Quotation Assessment System.
+
+It collects account information and company details, validates the entered data, and sends the registration request to the FastAPI backend.
+
+The module provides individual field validation and live validation to help users identify and correct errors before submitting the registration form.
+
+## 2. Technologies Used
+
+- HTML5 – Registration form structure.
+- CSS3 – Styling and responsive layout.
+- Bootstrap 5 – Form components and responsive design.
+- JavaScript – Registration logic and validation.
+- jQuery – DOM manipulation and event handling.
+- Fetch API – Communication with the backend.
+- SweetAlert2 – Success and error notifications.
+- FastAPI – Backend registration endpoint.
+- PostgreSQL – Database for storing vendor and user information.
+
+## 3. Registration Form Fields
+
+### Account Details
+
+| Field | Description |
+|---|---|
+| Username | Vendor login username |
+| Email Address | Vendor email address |
+| Password | Account password |
+| Confirm Password | Confirms the entered password |
+
+### Company Details
+
+| Field | Description |
+|---|---|
+| Company Name | Registered company name |
+| Owner Name | Company owner's name |
+| Company Phone | 10-digit company contact number |
+| Registration ID | Company registration identification |
+| Company Experience | Number of years of experience |
+| Company Category | Startup, Medium-sized (SME), or Large Corporation |
+| PRO Name | Public Relations Officer's name |
+| PRO Phone | 10-digit PRO contact number |
+| Company Address | Registered company address |
+
+## 4. Validation Features
+
+The registration form supports the following validation features:
+
+- Required field validation.
+- Username minimum length validation.
+- Email format validation.
+- Password minimum length validation.
+- Password and confirm password matching.
+- Company phone number validation.
+- PRO phone number validation.
+- Company experience validation.
+- Company category selection validation.
+- Company address validation.
+
+### Live Validation
+
+Fields are validated when users enter or modify their values.
+
+- Invalid values display an error message.
+- Correcting an invalid value updates its validation status.
+- Password confirmation is checked against the password field.
+- Users receive feedback without waiting until the entire form is submitted.
+
+### Submit Validation
+
+When the user clicks **Create Account**:
+
+1. All registration fields are checked.
+2. Invalid fields display their corresponding error messages.
+3. Registration is stopped if validation fails.
+4. If all fields are valid, the registration request is sent to the backend.
+5. The submit button is temporarily disabled to prevent repeated submissions.
+
+## 5. Registration Workflow
+
+1. The vendor opens the registration page.
+2. The vendor enters account details.
+3. The vendor enters company details.
+4. Each field is validated individually.
+5. The vendor submits the registration form.
+6. The frontend prepares the registration data as a JSON object.
+7. The `AuthApi` class sends a POST request to the backend.
+8. FastAPI processes the registration request.
+9. If registration succeeds, a success notification is displayed.
+10. The vendor is redirected to the login page.
+
+## 6. API Integration
+
+The registration module uses the following backend endpoint:
+
+**Endpoint:** `POST /api/auth/register`
+
+**Request Content-Type:** `application/json`
+
+### Request Body Structure
+
+```json
+{
+    "user": {
+        "username": "vendor123",
+        "email": "vendor@example.com",
+        "hash_password": "Password123"
+    },
+    "vendor": {
+        "company_name": "ABC Technologies",
+        "owner_name": "John",
+        "company_phone": "9876543210",
+        "pro_name": "David",
+        "pro_phone": "9876543211",
+        "registration_id": "REG12345",
+        "company_experience": 5,
+        "company_category": "startup",
+        "company_address": "Coimbatore, Tamil Nadu"
+    }
+}
+```
+
+The request is sent using JavaScript's Fetch API and JSON.stringify().
+
+## 7. Project File Structure
+
+```text
+frontend/
+│
+├── pages/
+│   ├── register.html
+│   └── login.html
+│
+├── styles/
+│   └── register.css
+│
+└── scripts/
+    ├── register.js
+    │
+    └── api/
+        ├── api.js
+        └── auth_api.js
+```
+
+### File Responsibilities
+
+| File | Responsibility |
+|---|---|
+| register.html | Registration form structure |
+| register.css | Registration page styling |
+| register.js | Form submission and field validation |
+| api.js | Stores the backend base URL |
+| auth_api.js | Handles registration and authentication API requests |
+
+## 8. How to Run
+
+### Prerequisites
+
+- Python and FastAPI backend configured.
+- PostgreSQL database running.
+- Frontend project available locally.
+- A modern web browser.
+
+### Step 1: Start the Backend
+
+Run the FastAPI application:
+
+```bash
+uvicorn app.main:app --reload
+```
+
+The backend will be available at:
+
+```text
+http://127.0.0.1:8000
+```
+
+### Step 2: Configure the API Base URL
+
+In `scripts/api/api.js`, configure:
+
+```javascript
+const API_BASE_URL = "http://127.0.0.1:8000";
+```
+
+### Step 3: Open the Frontend
+
+Open `register.html` using Live Server or another local development server.
+
+### Step 4: Register a Vendor
+
+- Enter all required account details.
+- Enter company information.
+- Correct any validation errors.
+- Click **Create Account**.
+- After successful registration, proceed to the login page.
+
+## 9. Error Handling
+
+The module handles the following situations:
+
+- Password mismatch.
+- Invalid input values.
+- Missing required fields.
+- Backend validation errors.
+- Duplicate username, email, or registration ID.
+- Registration API failures.
+- Network or server errors.
+
+Error notifications are displayed using SweetAlert2.
+
+## 10. Expected Result
+
+After successful registration:
+
+- The vendor account is created in the backend.
+- User and vendor information are stored in the database.
+- A success notification is displayed.
+- The vendor is redirected to the login page.
+
+## 11. Future Improvements
+
+- Email verification during registration.
+- Stronger password complexity validation.
+- Checking username and email availability before submission.
+- More detailed phone number validation.
+- Password visibility toggle.
+- Improved accessibility and validation feedback.
+
+---
+
+**Project:** Tender & Quotation Assessment System  
+**Module:** Vendor Registration  
+**Frontend:** HTML, CSS, Bootstrap, JavaScript, jQuery  
+**Backend:** FastAPI  
+**Database:** PostgreSQL

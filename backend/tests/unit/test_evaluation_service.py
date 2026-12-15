@@ -13,11 +13,8 @@ from app.core.exceptions.exception import EvaluationBusinessRuleException
 
 @pytest.fixture
 def service():
-
     db = AsyncMock()
-
     service = EvaluationService(db)
-
     service.quotation_repository = AsyncMock()
     service.tender_repository = AsyncMock()
     service.evaluation_repository = AsyncMock()
@@ -27,7 +24,6 @@ def service():
 
 @pytest.fixture
 def evaluation_data():
-
     return EvaluationCreate(
         eligibility_score=Decimal("25"),
         company_profile_score=Decimal("27"),
@@ -40,14 +36,11 @@ def evaluation_data():
 
 @pytest.fixture
 def quotation():
-
     class FakeQuotation:
-
         quotation_id = 1
         tender_id = 10
         vendor_id = 5
         status = "submitted"
-
     return FakeQuotation()
 
 
@@ -59,7 +52,7 @@ def tender():
     return FakeTender()
 
 
-# 1. SUCCESSFUL EVALUATION
+# successful evaluation
 
 @pytest.mark.asyncio
 async def test_create_evaluation_success(
@@ -88,7 +81,7 @@ async def test_create_evaluation_success(
     service.db.commit.assert_awaited_once()
 
 
-# 2. INELIGIBLE VENDOR
+# ineligible vendor
 
 @pytest.mark.asyncio
 async def test_ineligible_vendor_rejected(
@@ -96,7 +89,6 @@ async def test_ineligible_vendor_rejected(
     quotation,
     tender,
 ):
-
     service.quotation_repository.get_by_id.return_value = quotation
     service.tender_repository.get_by_id.return_value = tender
     service.evaluation_repository.get_by_quotation_id.return_value = None
@@ -108,9 +100,7 @@ async def test_ineligible_vendor_rejected(
         eligibility_status="not_eligible",
         decision="approved",
     )
-
     with pytest.raises(EvaluationBusinessRuleException):
-
         await service.create_evaluation(
             quotation_id=1,
             evaluation_data=data,
@@ -118,7 +108,7 @@ async def test_ineligible_vendor_rejected(
         )
 
 
-# 3. DUPLICATE EVALUATION
+# duplicate evaluation
 
 @pytest.mark.asyncio
 async def test_duplicate_evaluation(
@@ -131,9 +121,7 @@ async def test_duplicate_evaluation(
     service.quotation_repository.get_by_id.return_value = quotation
     service.tender_repository.get_by_id.return_value = tender
     service.evaluation_repository.get_by_quotation_id.return_value = object()
-
     with pytest.raises(EvaluationBusinessRuleException):
-
         await service.create_evaluation(
             quotation_id=1,
             evaluation_data=evaluation_data,
@@ -141,7 +129,7 @@ async def test_duplicate_evaluation(
         )
 
 
-# 4. INVALID TENDER STATUS
+#invalid tender status
 
 @pytest.mark.asyncio
 async def test_open_tender_evaluation_rejected(
@@ -168,18 +156,15 @@ async def test_open_tender_evaluation_rejected(
         )
 
 
-# 5. QUOTATION NOT FOUND
+# quotation not found
 
 @pytest.mark.asyncio
 async def test_quotation_not_found(
     service,
     evaluation_data,
 ):
-
     service.quotation_repository.get_by_id.return_value = None
-
     with pytest.raises(Exception):
-
         await service.create_evaluation(
             quotation_id=999,
             evaluation_data=evaluation_data,

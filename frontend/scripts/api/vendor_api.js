@@ -1,13 +1,10 @@
 
 class VendorApi {
-
     constructor() {
         this.baseUrl = API_BASE_URL;
     }
 
-    // common api request
     async request(endpoint, method = "GET", data = null) {
-
         const token = localStorage.getItem("access_token");
 
         const options = {
@@ -33,7 +30,6 @@ class VendorApi {
         }
 
         const responseText = await response.text();
-
         let result = null;
 
         if (responseText) {
@@ -45,7 +41,6 @@ class VendorApi {
         }
 
         if (!response.ok) {
-
             let message = "Request failed.";
 
             if (typeof result === "string") {
@@ -67,39 +62,28 @@ class VendorApi {
         return result;
     }
 
-    // get open tenders
     getOpenTenders() {
         return this.request("/api/tenders/open");
     }
 
-    // get tender details
     getTenderDetails(tenderId) {
         return this.request(`/api/tenders/${tenderId}`);
     }
 
-    // get my quotations
     getMyQuotations() {
         return this.request("/api/quotations/my");
     }
 
-    // submit quotation
     submitQuotation(formData) {
         return this.request("/api/quotations/", "POST", formData);
     }
 
-    // withdraw quotation
     withdrawQuotation(quotationId) {
-        return this.request(
-            `/api/quotations/${quotationId}/withdraw`,
-            "PATCH"
-        );
+        return this.request(`/api/quotations/${quotationId}/withdraw`, "PATCH");
     }
 
-    // get quotation evaluation
     getQuotationEvaluation(quotationId) {
-        return this.request(
-            `/api/evaluations/quotation/${quotationId}`
-        );
+        return this.request(`/api/evaluations/quotation/${quotationId}`);
     }
 }
 

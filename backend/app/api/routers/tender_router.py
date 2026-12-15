@@ -13,7 +13,7 @@ from app.schemas.tender_schema import (
 )
 from app.services.tender_service import TenderService
 
-
+from datetime import date
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import Depends
@@ -61,6 +61,8 @@ async def list_tenders(
     limit: int = Query(default=10, ge=1, le=100),
     tender_status: str | None = Query(default=None, alias="status"),
     tender_type: str | None = Query(default=None),
+    publish_date_from: date | None = Query(default=None),
+    publish_date_to: date | None = Query(default=None),
     service: TenderService = Depends(get_tender_service),
 ) -> list[TenderResponse]:
 
@@ -69,6 +71,8 @@ async def list_tenders(
         limit=limit,
         status=tender_status,
         tender_type=tender_type,
+        publish_date_from=publish_date_from,
+        publish_date_to=publish_date_to
     )
 
 

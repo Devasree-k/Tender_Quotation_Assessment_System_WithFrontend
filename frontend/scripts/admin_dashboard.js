@@ -1,4 +1,3 @@
-
 $(document).ready(async function () {
     const pageSize = 7;
     const statuses = [
@@ -9,19 +8,20 @@ $(document).ready(async function () {
         "cancelled"
     ];
 
+    let quotationTenderId = "";
     let tenderPage = 1;
     let quotationPage = 1;
     let sanctionPage = 1;
-
     let currentTenders = [];
 
-
-    // CHECK ADMIN LOGIN
+    // check admin login
     const token = localStorage.getItem("access_token");
+
     if (!token) {
         window.location.replace("../pages/login.html");
         return;
     }
+
     try {
         const user = await authApi.getCurrentUser();
         const role = String(
@@ -41,7 +41,36 @@ $(document).ready(async function () {
     }
 
     // current date
-    displayCurrentDate
+    displayCurrentDate();
+
+    // sidebar section navigation
+    function showSection(sectionId) {
+        $(".main-content > section").addClass("d-none");
+        $("#" + sectionId).removeClass("d-none");
+
+        $(".sidebar-nav .nav-link").removeClass("active");
+        $(`.sidebar-nav .nav-link[href="#${sectionId}"]`).addClass("active");
+    }
+
+    $(".sidebar-nav .nav-link").on("click", function (event) {
+        event.preventDefault();
+
+        const sectionId = $(this).attr("href").substring(1);
+
+        if ($("#" + sectionId).length) {
+            showSection(sectionId);
+            history.replaceState(null, "", "#" + sectionId);
+        }
+    });
+
+    // Dashboard visible by default
+    const initialSection = window.location.hash.substring(1);
+
+    if (initialSection && $("#" + initialSection).length) {
+        showSection(initialSection);
+    } else {
+        showSection("overview");
+    }
 
     // dashboard summary
     async function loadDashboardSummary() {
@@ -55,33 +84,47 @@ $(document).ready(async function () {
             $("#approvedEvaluations").text(data.approved_evaluations ?? 0);
             $("#rejectedEvaluations").text(data.rejected_evaluations ?? 0);
             $("#totalSanctions").text(data.total_sanctions ?? 0);
-            $("#totalSanctionAmount").text(data.total_sanction_amount ?? 0);
+            $("#totalSanctionAmount").text(formatINR(data.total_sanction_amount ?? 0));
 
         } catch (error) {
             Swal.fire("Error", error.message, "error");
         }
     }
 
-    // LOAD TENDERS
+    // load tenders
     async function loadTenders() {
         try {
             const status = $("#tenderStatusFilter").val();
+            const publishDateFrom = $("#tenderDateFrom").val();
+            const publishDateTo = $("#tenderDateTo").val();
 
-            // Request one extra record when the response has no total count.
+            if (publishDateFrom && publishDateTo && publishDateFrom > publishDateTo) {
+                Swal.fire(
+                    "Invalid Date Range",
+                    "From date must be earlier than or equal to To date.",
+                    "warning"
+                );
+                return;
+            }
+
             const response = await adminApi.getTenders(
                 tenderPage,
                 pageSize + 1,
-                status
+                status,
+                publishDateFrom,
+                publishDateTo
             );
 
             const allTenders = getList(response);
             const hasMore = allTenders.length > pageSize;
             const tenders = allTenders.slice(0, pageSize);
+
             currentTenders = tenders;
+
             const table = $("#tenderList");
             table.empty();
-            if (tenders.length === 0) {
 
+            if (tenders.length === 0) {
                 table.append(
                     $("<tr>").append(
                         $("<td>", {
@@ -93,64 +136,62 @@ $(document).ready(async function () {
             }
 
             tenders.forEach(function (tender) {
-
                 const row = $("<tr>");
+                const rowStatus = String(tender.status || "")
+                    .toLowerCase()
+                    .replace(/\s+/g, "_");
+
+                row.addClass("tender-row-" + rowStatus);
 
                 row.append($("<td>").text(tender.tender_id));
                 row.append($("<td>").text(tender.tender_title));
-                row.append($("<td>").text(tender.estimated_cost));
-                row.append($("<td>").text(tender.publish_date));
-                row.append($("<td>").text(tender.end_date));
+                row.append($("<td>").text(formatINR(tender.estimated_cost)));
+                row.append($("<td>").text(formatDate(tender.publish_date)));
+                row.append($("<td>").text(formatDate(tender.end_date)));
 
-                // STATUS BADGE
-                row.append(
-                    $("<td>").append(statusBadge(tender.status))
-                );
+                // STATUS COLUMN
+                const statusCell = $("<td>");
 
-                // STATUS DROPDOWN
                 const statusSelect = $("<select>", {
                     class: "form-select form-select-sm tender-status"
                 }).attr("data-id", tender.tender_id);
 
                 statuses.forEach(function (status) {
-
                     statusSelect.append(
                         $("<option>", {
                             value: status,
                             text: status.replaceAll("_", " ")
+                                .replace(/\b\w/g, char => char.toUpperCase())
                         })
                     );
-
                 });
 
                 statusSelect.val(tender.status);
 
+                statusCell.append(statusSelect);
+                row.append(statusCell);
+
+                // ACTION COLUMN
                 const actionCell = $("<td>");
 
-                actionCell.append(statusSelect);
-
-                // EDIT BUTTON
                 actionCell.append(
                     $("<button>", {
                         type: "button",
-                        class: "btn btn-sm btn-warning mt-3 edit-tender",
+                        class: "btn btn-sm btn-warning edit-tender",
                         text: "Edit"
                     }).attr("data-id", tender.tender_id)
                 );
 
-                // CANCEL BUTTON
                 actionCell.append(
                     $("<button>", {
                         type: "button",
-                        class: "btn btn-sm btn-danger mt-3 ms-1 cancel-tender",
+                        class: "btn btn-sm btn-danger ms-2 cancel-tender",
                         text: "Cancel"
                     }).attr("data-id", tender.tender_id)
                 );
 
                 row.append(actionCell);
-
                 table.append(row);
-
             });
 
             showPagination(
@@ -168,7 +209,16 @@ $(document).ready(async function () {
     }
 
     // filter tenders
-    $("#tenderStatusFilter").on("change", function () {
+    $("#tenderStatusFilter, #tenderDateFrom, #tenderDateTo").on("change", function () {
+        tenderPage = 1;
+        loadTenders();
+    });
+
+    // clear tender filters
+    $("#clearTenderFilterButton").on("click", function () {
+        $("#tenderStatusFilter").val("");
+        $("#tenderDateFrom").val("");
+        $("#tenderDateTo").val("");
         tenderPage = 1;
         loadTenders();
     });
@@ -178,16 +228,20 @@ $(document).ready(async function () {
         const select = $(this);
         const id = select.attr("data-id");
         const newStatus = select.val();
+
         const tender = currentTenders.find(
             item => String(item.tender_id) === String(id)
         );
+
         if (!tender) {
             return;
         }
+
         const oldStatus = tender.status;
 
         try {
             await adminApi.updateTenderStatus(id, newStatus);
+
             await Swal.fire(
                 "Status Updated",
                 "Tender status updated successfully.",
@@ -198,9 +252,7 @@ $(document).ready(async function () {
             await loadDashboardSummary();
 
         } catch (error) {
-
             select.val(oldStatus);
-
             Swal.fire("Error", error.message, "error");
         }
     });
@@ -208,6 +260,7 @@ $(document).ready(async function () {
     // edit tender
     $("#tenderList").on("click", ".edit-tender", function () {
         const id = $(this).attr("data-id");
+
         const tender = currentTenders.find(
             item => String(item.tender_id) === String(id)
         );
@@ -235,7 +288,6 @@ $(document).ready(async function () {
 
         $("#tenderFormHeading").text("Edit Tender");
         $("#createTenderButton").text("Update Tender");
-
         $("#cancelEditButton").removeClass("d-none");
 
         bootstrap.Collapse.getOrCreateInstance(
@@ -262,7 +314,9 @@ $(document).ready(async function () {
     // create or update tender
     $("#tenderForm").on("submit", async function (event) {
         event.preventDefault();
+
         const id = $("#tenderId").val();
+
         const tenderData = {
             tender_title: $("#tenderTitle").val().trim(),
             tender_type: $("#tenderType").val(),
@@ -287,8 +341,10 @@ $(document).ready(async function () {
 
         try {
             button.prop("disabled", true);
+
             if (id) {
                 await adminApi.updateTender(id, tenderData);
+
                 await Swal.fire(
                     "Updated",
                     "Tender updated successfully.",
@@ -297,6 +353,7 @@ $(document).ready(async function () {
 
             } else {
                 await adminApi.createTender(tenderData);
+
                 await Swal.fire(
                     "Created",
                     "Tender created successfully.",
@@ -309,10 +366,13 @@ $(document).ready(async function () {
             bootstrap.Collapse.getOrCreateInstance(
                 document.getElementById("createTenderPanel")
             ).hide();
+
             await loadTenders();
             await loadDashboardSummary();
+
         } catch (error) {
             Swal.fire("Error", error.message, "error");
+
         } finally {
             button.prop("disabled", false);
         }
@@ -321,6 +381,7 @@ $(document).ready(async function () {
     // cancel tender
     $("#tenderList").on("click", ".cancel-tender", async function () {
         const id = $(this).attr("data-id");
+
         const result = await Swal.fire({
             title: "Cancel Tender?",
             text: "This tender will be marked as cancelled.",
@@ -333,18 +394,37 @@ $(document).ready(async function () {
         if (!result.isConfirmed) {
             return;
         }
+
         try {
             await adminApi.cancelTender(id);
+
             await Swal.fire(
                 "Cancelled",
                 "Tender cancelled successfully.",
                 "success"
             );
+
             await loadTenders();
             await loadDashboardSummary();
+
         } catch (error) {
             Swal.fire("Error", error.message, "error");
         }
+    });
+
+    // FILTER QUOTATIONS
+    $("#filterQuotationsButton").on("click", async function () {
+        quotationTenderId = $("#quotationTenderFilter").val().trim();
+        quotationPage = 1;
+        await loadQuotations();
+    });
+
+    // CLEAR QUOTATION FILTER
+    $("#clearQuotationFilterButton").on("click", async function () {
+        $("#quotationTenderFilter").val("");
+        quotationTenderId = "";
+        quotationPage = 1;
+        await loadQuotations();
     });
 
     // load quotations
@@ -352,16 +432,18 @@ $(document).ready(async function () {
         try {
             const response = await adminApi.getQuotations(
                 quotationPage,
-                pageSize + 1
+                pageSize + 1,
+                quotationTenderId
             );
+
             const allQuotations = getList(response);
             const hasMore = allQuotations.length > pageSize;
             const quotations = allQuotations.slice(0, pageSize);
+
             const table = $("#quotationList");
             table.empty();
 
             if (quotations.length === 0) {
-
                 table.append(
                     $("<tr>").append(
                         $("<td>", {
@@ -373,14 +455,14 @@ $(document).ready(async function () {
             }
 
             quotations.forEach(function (quotation) {
-
                 const row = $("<tr>");
 
                 row.append($("<td>").text(quotation.quotation_id));
                 row.append($("<td>").text(quotation.tender_id));
                 row.append($("<td>").text(quotation.vendor_id));
-                row.append($("<td>").text(quotation.amount_quoted));
-                row.append($("<td>").text(quotation.submitted_date));
+                row.append($("<td>").text(quotation.proposal || "-"));
+                row.append($("<td>").text(formatINR(quotation.amount_quoted)));
+                row.append($("<td>").text(formatDate(quotation.submitted_date)));
 
                 row.append(
                     $("<td>").append(statusBadge(quotation.status))
@@ -388,6 +470,7 @@ $(document).ready(async function () {
 
                 table.append(row);
             });
+
             showPagination(
                 "#quotationPagination",
                 response,
@@ -396,6 +479,7 @@ $(document).ready(async function () {
                 "quotations",
                 hasMore
             );
+
         } catch (error) {
             Swal.fire("Error", error.message, "error");
         }
@@ -404,6 +488,7 @@ $(document).ready(async function () {
     // create evaluation
     $("#evaluationForm").on("submit", async function (event) {
         event.preventDefault();
+
         const quotationId = Number($("#evaluationQuotationId").val());
 
         const data = {
@@ -417,13 +502,16 @@ $(document).ready(async function () {
 
         try {
             await adminApi.createEvaluation(quotationId, data);
+
             await Swal.fire(
                 "Success",
                 "Evaluation submitted successfully.",
                 "success"
             );
+
             this.reset();
             await loadDashboardSummary();
+
         } catch (error) {
             Swal.fire("Error", error.message, "error");
         }
@@ -436,11 +524,14 @@ $(document).ready(async function () {
                 sanctionPage,
                 pageSize + 1
             );
+
             const allSanctions = getList(response);
             const hasMore = allSanctions.length > pageSize;
             const sanctions = allSanctions.slice(0, pageSize);
+
             const table = $("#sanctionList");
             table.empty();
+
             if (sanctions.length === 0) {
                 table.append(
                     $("<tr>").append(
@@ -454,11 +545,13 @@ $(document).ready(async function () {
 
             sanctions.forEach(function (sanction) {
                 const row = $("<tr>");
+
                 row.append($("<td>").text(sanction.sanction_id));
                 row.append($("<td>").text(sanction.quotation_id));
                 row.append($("<td>").text(sanction.tender_id));
-                row.append($("<td>").text(sanction.sanctioned_amount));
-                row.append($("<td>").text(sanction.sanctioned_date));
+                row.append($("<td>").text(formatINR(sanction.sanctioned_amount)));
+                row.append($("<td>").text(formatDate(sanction.sanctioned_date)));
+
                 table.append(row);
             });
 
@@ -470,6 +563,7 @@ $(document).ready(async function () {
                 "sanctions",
                 hasMore
             );
+
         } catch (error) {
             Swal.fire("Error", error.message, "error");
         }
@@ -478,6 +572,7 @@ $(document).ready(async function () {
     // create sanction
     $("#sanctionForm").on("submit", async function (event) {
         event.preventDefault();
+
         const data = {
             quotation_id: Number($("#sanctionQuotationId").val()),
             amount: Number($("#sanctionAmount").val())
@@ -485,11 +580,13 @@ $(document).ready(async function () {
 
         try {
             await adminApi.createSanction(data);
+
             await Swal.fire(
                 "Success",
                 "Sanction created successfully.",
                 "success"
             );
+
             this.reset();
             await loadSanctions();
             await loadDashboardSummary();
@@ -503,6 +600,7 @@ $(document).ready(async function () {
     $(document).on("click", ".previous-page, .next-page", async function () {
         const type = $(this).attr("data-type");
         const change = $(this).hasClass("next-page") ? 1 : -1;
+
         if (type === "tenders") {
             tenderPage += change;
             await loadTenders();
@@ -519,31 +617,158 @@ $(document).ready(async function () {
         }
     });
 
+    // REPORT DISPLAY HELPERS
+    function getReportRows(result) {
+        if (Array.isArray(result)) {
+            return result;
+        }
+
+        if (result && typeof result === "object") {
+            if (Array.isArray(result.data)) return result.data;
+            if (Array.isArray(result.items)) return result.items;
+            if (Array.isArray(result.results)) return result.results;
+
+            return [result];
+        }
+
+        return [];
+    }
+
+    function formatReportValue(key, value) {
+        if (value === null || value === undefined || value === "") {
+            return "-";
+        }
+
+        const field = String(key).toLowerCase();
+
+        if (
+            field.includes("amount") ||
+            field.includes("cost") ||
+            field.includes("price")
+        ) {
+            return formatINR(value);
+        }
+
+        if (
+            field.includes("date") ||
+            field.endsWith("_at") ||
+            field.endsWith("_on")
+        ) {
+            return formatDate(value);
+        }
+
+        if (typeof value === "object") {
+            return JSON.stringify(value);
+        }
+
+        return String(value).replaceAll("_", " ");
+    }
+
+    function displayReport(result) {
+        const rows = getReportRows(result);
+        const output = $("#reportOutput");
+
+        output.empty();
+
+        if (rows.length === 0) {
+            output.append(
+                $("<p>", {
+                    class: "text-center text-muted mb-0"
+                }).text("No report data available.")
+            );
+            return;
+        }
+
+        const firstRow = rows[0];
+
+        if (typeof firstRow !== "object" || firstRow === null) {
+            output.append(
+                $("<p>").text(String(firstRow))
+            );
+            return;
+        }
+
+        const columns = Object.keys(firstRow);
+        const table = $("<table>", {
+            class: "table table-hover align-middle report-table"
+        });
+
+        const thead = $("<thead>");
+        const headerRow = $("<tr>");
+
+        columns.forEach(function (column) {
+            headerRow.append(
+                $("<th>").text(
+                    column.replaceAll("_", " ")
+                        .replace(/\b\w/g, char => char.toUpperCase())
+                )
+            );
+        });
+
+        thead.append(headerRow);
+        table.append(thead);
+
+        const tbody = $("<tbody>");
+
+        rows.forEach(function (item) {
+            const row = $("<tr>");
+
+            columns.forEach(function (column) {
+                row.append(
+                    $("<td>").text(formatReportValue(column, item[column]))
+                );
+            });
+
+            tbody.append(row);
+        });
+
+        table.append(tbody);
+
+        output.append(
+            $("<div>", {
+                class: "table-responsive"
+            }).append(table)
+        );
+    }
+
     // load report
-    async function loadReport(reportFunction) {
-        $("#reportOutput").text("Loading report...");
+    async function loadReport(reportFunction, reportName) {
+        $("#reportOutput").html(
+            `<div class="report-loading">
+                <div class="spinner-border spinner-border-sm text-primary"></div>
+                <span>Loading ${reportName}...</span>
+            </div>`
+        );
+
+        $(".report-button").removeClass("active");
+
         try {
             const result = await reportFunction();
-            $("#reportOutput").text(
-                JSON.stringify(result, null, 4)
-            );
+            displayReport(result);
 
         } catch (error) {
-            $("#reportOutput").text(error.message);
+            $("#reportOutput").html(
+                $("<div>", {
+                    class: "alert alert-danger mb-0"
+                }).text(error.message)
+            );
         }
     }
 
     // report buttons
     $("#tenderReportButton").on("click", function () {
-        loadReport(() => adminApi.getTenderReport());
+        loadReport(() => adminApi.getTenderReport(), "tender report");
+        $(this).addClass("active");
     });
 
     $("#evaluationReportButton").on("click", function () {
-        loadReport(() => adminApi.getEvaluationReport());
+        loadReport(() => adminApi.getEvaluationReport(), "evaluation report");
+        $(this).addClass("active");
     });
 
     $("#sanctionReportButton").on("click", function () {
-        loadReport(() => adminApi.getSanctionReport());
+        loadReport(() => adminApi.getSanctionReport(), "sanction report");
+        $(this).addClass("active");
     });
 
     // load all dashboard data
@@ -573,17 +798,17 @@ $(document).ready(async function () {
         try {
             await authApi.logout();
             window.location.replace("../pages/login.html");
+
         } catch (error) {
             await Swal.fire(
                 "Logout Warning",
                 "Logout request failed. Your refresh token may not have been revoked.",
                 "warning"
             );
+
             window.location.replace("../pages/login.html");
         }
     });
-
-    setSidebarActiveLink();
 
     await loadAllDashboardData();
 
